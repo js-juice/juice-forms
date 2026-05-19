@@ -68,6 +68,8 @@ class InputDirectionComponent extends InputComponent {
         this._orientation = { x: 0, y: 0, z: 0, w: 1 };
         this._dragPointerId = null;
         this._dragArcballVector = null;
+        this._dragAxis = null;
+        this._dragAxisPoint = null;
         this._dragMoved = false;
         this._isSyncingAxisInputs = false;
 
@@ -125,7 +127,11 @@ class InputDirectionComponent extends InputComponent {
             ".direction-ring": {
                 fill: "none",
                 strokeWidth: "2",
-                pointerEvents: "none"
+                pointerEvents: "stroke",
+                cursor: "grab"
+            },
+            ".direction-ring:active": {
+                cursor: "grabbing"
             },
             ".direction-ring.x": {
                 stroke: "var(--direction-x-ring-color, rgba(226, 76, 57, 0.85))"
@@ -245,9 +251,9 @@ class InputDirectionComponent extends InputComponent {
             r: RADIUS - 3
         });
 
-        const ringX = this._makeSvgNode("path", { class: "direction-ring x", d: "" });
-        const ringY = this._makeSvgNode("path", { class: "direction-ring y", d: "" });
-        const ringZ = this._makeSvgNode("path", { class: "direction-ring z", d: "" });
+        const ringX = this._makeSvgNode("path", { class: "direction-ring x", d: "", "data-axis": "x" });
+        const ringY = this._makeSvgNode("path", { class: "direction-ring y", d: "", "data-axis": "y" });
+        const ringZ = this._makeSvgNode("path", { class: "direction-ring z", d: "", "data-axis": "z" });
         const line = this._makeSvgNode("line", {
             class: "direction-line",
             x1: CENTER,
@@ -570,6 +576,8 @@ class InputDirectionComponent extends InputComponent {
 
             this._dragPointerId = event.pointerId;
             this._dragArcballVector = arcball;
+            this._dragAxis = event.target?.dataset?.axis || null;
+            this._dragAxisPoint = this._projectPointerToLocalPoint(event);
             this._dragMoved = false;
             this.classList.add("focused");
             this.classList.add("touched");
@@ -594,6 +602,8 @@ class InputDirectionComponent extends InputComponent {
 
             this._dragPointerId = null;
             this._dragArcballVector = null;
+            this._dragAxis = null;
+            this._dragAxisPoint = null;
             this.classList.remove("focused");
             try {
                 canvas.releasePointerCapture(event.pointerId);
@@ -690,6 +700,11 @@ class InputDirectionComponent extends InputComponent {
     _applyPointerRotation(event, emitEventName) {
         if (!this._dragArcballVector) return;
 
+        if (this._dragAxis) {
+            this._applyAxisDrag(event, emitEventName);
+            return;
+        }
+
         const current = this._projectPointerToArcball(event);
         if (!current) return;
 
@@ -701,6 +716,50 @@ class InputDirectionComponent extends InputComponent {
         this._vector = this._normalizeVector(this._rotateVector(BASE_DIRECTION, this._orientation));
         this._dragMoved = true;
         this._commitVectorToHost(emitEventName);
+    }
+
+    _applyAxisDrag(event, emitEventName) {
+        const current = this._projectPointerToLocalPoint(event);
+        if (!current || !this._dragAxisPoint) return;
+
+        const delta = this._axisDragDelta(current);
+        this._dragAxisPoint = current;
+        if (Math.abs(delta) <= EPSILON) return;
+
+        const next = { ...this._vector };
+        next[this._dragAxis] = Math.max(-1, Math.min(1, next[this._dragAxis] + delta));
+        this._vector = this._normalizeVector(next);
+        this._orientation = this._quaternionFromUnitVectors(BASE_DIRECTION, this._vector);
+        this._dragMoved = true;
+        this._commitVectorToHost(emitEventName);
+    }
+
+    _axisDragDelta(current) {
+        if (this._dragAxis === "z") {
+            const previousAngle = Math.atan2(this._dragAxisPoint.y - CENTER, this._dragAxisPoint.x - CENTER);
+            const currentAngle = Math.atan2(current.y - CENTER, current.x - CENTER);
+            return this._normalizeAngleDelta(previousAngle - currentAngle);
+        }
+
+        return this._dragAxis === "y"
+            ? (this._dragAxisPoint.y - current.y) / RADIUS
+            : (current.x - this._dragAxisPoint.x) / RADIUS;
+    }
+
+    _normalizeAngleDelta(delta) {
+        if (delta > Math.PI) return delta - Math.PI * 2;
+        if (delta < -Math.PI) return delta + Math.PI * 2;
+        return delta;
+    }
+
+    _projectPointerToLocalPoint(event) {
+        if (!this._dom.canvas) return null;
+        const rect = this._dom.canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        return {
+            x: ((event.clientX - rect.left) / rect.width) * VIEWBOX_SIZE,
+            y: ((event.clientY - rect.top) / rect.height) * VIEWBOX_SIZE
+        };
     }
 
     /**
@@ -722,6 +781,17 @@ class InputDirectionComponent extends InputComponent {
         if (changed) {
             this.dispatchEvent(new Event(eventName, { bubbles: true, composed: true }));
         }
+    }
+
+    _getFormValue() {
+        const name = this.getAttribute("name") || this._dom.native?.name || "";
+        if (!name) return this._dom.native?.value ?? "";
+        const vector = this._normalizeVector(this._vector);
+        const data = new FormData();
+        data.append(`${name}[x]`, this._formatFloat(vector.x));
+        data.append(`${name}[y]`, this._formatFloat(vector.y));
+        data.append(`${name}[z]`, this._formatFloat(vector.z));
+        return data;
     }
 
     /**
