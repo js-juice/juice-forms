@@ -1,7 +1,7 @@
 /**
  * AUTODOC:START
  * Component: <input-color-palette>
- * Class: InputColorPalette
+ * Class: InputColorPaletteComponent
  * Overview: Color palette input with a preview tile and a hover palette of swatches.
  *
  * Features:
