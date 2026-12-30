@@ -542,17 +542,17 @@ class InputColorComponent extends InputComponent {
                 transform: "translate(-50%, -50%)",
                 pointerEvents: "none"
             },
-            ':host([swatch]) .color-input': {
+            ':host(:not([expanded])) .color-input': {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "0",
                 width: "auto",
                 position: "relative"
             },
-            ':host([swatch]) .color-input .channels, :host([swatch]) .color-input .full-value, :host([swatch]) .color-input .eyedropper, :host([swatch]) .color-input .format': {
+            ':host(:not([expanded])) .color-input .channels, :host(:not([expanded])) .color-input .full-value, :host(:not([expanded])) .color-input .eyedropper, :host(:not([expanded])) .color-input .format': {
                 display: "none !important"
             },
-            ':host([swatch]) .color-input .preview': {
+            ':host(:not([expanded])) .color-input .preview': {
                 width: "34px",
                 height: "24px",
                 minHeight: "24px",
@@ -562,7 +562,7 @@ class InputColorComponent extends InputComponent {
                 background: "var(--color-value, #000000)",
                 cursor: "pointer"
             },
-            ':host([swatch]) .color-input .picker-panel, :host([layout="horizontal"]) .color-input .picker-panel': {
+            ':host(:not([expanded])) .color-input .picker-panel': {
                 left: "0",
                 right: "auto",
                 top: "calc(100% + 6px)",
@@ -625,7 +625,7 @@ class InputColorComponent extends InputComponent {
             this.commit(formatColor(parseColor(this.value), this.colorFormat));
         });
         preview.addEventListener("click", (event) => {
-            if (!this.hasAttribute("swatch")) return;
+            if (this.hasAttribute("expanded")) return;
             if (event.target.closest(".picker-panel, .format, .eyedropper")) return;
             this.togglePickerPanel();
         });
