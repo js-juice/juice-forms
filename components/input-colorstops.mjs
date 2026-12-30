@@ -1,5 +1,5 @@
 import InputComponent from "./input-component.mjs";
-import "./input-color.mjs";
+import "./input-color-picker.mjs";
 
 const DEFAULT_STOPS = [
     { color: "#2563eb", position: 0 },
@@ -257,7 +257,7 @@ class InputColorStops extends InputComponent {
             <button class="reverse" title="Reverse Stops" type="button" aria-label="Reverse color stops"><svg width="20" height="20" viewBox="0 0 25 25" ><line x1="12.5" y1="0" x2="12.5" y2="25" stroke="currentColor"  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> <polygon points="0 5, 10 12.5, 0 20" stroke="currentColor" fill="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><polygon points="25 5, 15 12.5, 25 20" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
             <button class="add" title="Add Stop" type="button" aria-label="Add color stop">+</button>
             <div class="color-popover">
-                <input-color label="Color"></input-color>
+                <input-color-picker label="Color"></input-color-picker>
             </div>
         `;
 
@@ -268,7 +268,7 @@ class InputColorStops extends InputComponent {
             .querySelector(".track")
             .addEventListener("pointerdown", (event) => this.addStopFromTrack(event));
         this._dom.popover = this._dom.default.querySelector(".color-popover");
-        this._dom.color = this._dom.default.querySelector("input-color");
+        this._dom.color = this._dom.default.querySelector("input-color-picker");
         this._dom.color.addEventListener("input", (event) => {
             const index = Number(this._dom.popover.dataset.index);
             if (!Number.isInteger(index) || !this.stops[index]) return;
