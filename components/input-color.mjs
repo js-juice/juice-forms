@@ -463,7 +463,7 @@ class InputColorComponent extends InputComponent {
                 padding: "0.75rem 0.75rem 0 0",
                 boxSizing: "border-box"
             },
-            ".color-input[picker-open] .full-value, :host(:not([expanded])) .color-input.editor-open .full-value": {
+            ".color-input[picker-open] .full-value": {
                 gridTemplateColumns: "1fr 34px 34px"
             },
             ".picker, .picker-close": {
@@ -541,29 +541,6 @@ class InputColorComponent extends InputComponent {
                 boxShadow: "0 0 0 1px rgba(15, 23, 42, 0.55)",
                 transform: "translate(-50%, -50%)",
                 pointerEvents: "none"
-            },
-            ':host(:not([expanded])) .color-input:not(.editor-open)': {
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0",
-                width: "auto",
-                position: "relative"
-            },
-            ':host(:not([expanded])) .color-input:not(.editor-open) .channels, :host(:not([expanded])) .color-input:not(.editor-open) .full-value, :host(:not([expanded])) .color-input:not(.editor-open) .eyedropper, :host(:not([expanded])) .color-input:not(.editor-open) .format': {
-                display: "none !important"
-            },
-            ':host(:not([expanded])) .color-input:not(.editor-open) .preview': {
-                width: "34px",
-                height: "24px",
-                minHeight: "24px",
-                flex: "0 0 auto",
-                border: "1px solid #cbd5e1",
-                borderRadius: "5px",
-                background: "var(--color-value, #000000)",
-                cursor: "pointer"
-            },
-            ':host(:not([expanded])) .color-input.editor-open .picker-close': {
-                display: "grid"
             }
         };
     }
@@ -619,11 +596,6 @@ class InputColorComponent extends InputComponent {
             this.colorFormat = this._dom.formatSelect.value;
             this.commit(formatColor(parseColor(this.value), this.colorFormat));
         });
-        preview.addEventListener("click", (event) => {
-            if (this.hasAttribute("expanded")) return;
-            if (event.target.closest(".picker-panel, .format, .eyedropper")) return;
-            this.toggleEditor();
-        });
         this._dom.eyedropper.title = "Sample color";
         this._dom.eyedropper.addEventListener("click", () => {
             this.dispatchEvent(
@@ -642,10 +614,7 @@ class InputColorComponent extends InputComponent {
         this._dom.picker.addEventListener("click", () => {
             this.togglePickerPanel();
         });
-        this._dom.pickerClose.addEventListener("click", () => {
-            if (!this.hasAttribute("expanded") && this._dom.default?.classList.contains("editor-open")) this.closeEditor();
-            else this.closePickerPanel();
-        });
+        this._dom.pickerClose.addEventListener("click", () => this.closePickerPanel());
         this._dom.pickerHue.addEventListener("input", () => {
             this.pickerState.h = Number(this._dom.pickerHue.value) || 0;
             this.commitPickerColor();
@@ -733,31 +702,12 @@ class InputColorComponent extends InputComponent {
         if (!this._dom.pickerPanel) return;
         this._dom.pickerPanel.removeAttribute("open");
         if (this._dom.default) this._dom.default.removeAttribute("picker-open");
-        if (this._dom.pickerClose) this._dom.pickerClose.disabled = !this._dom.default?.classList.contains("editor-open");
+        if (this._dom.pickerClose) this._dom.pickerClose.disabled = true;
     }
 
     togglePickerPanel() {
         if (this._dom.pickerPanel?.hasAttribute("open")) this.closePickerPanel();
         else this.openPickerPanel();
-    }
-
-    openEditor() {
-        if (!this._dom.default) return;
-        this._dom.default.classList.add("editor-open");
-        if (this._dom.pickerClose) this._dom.pickerClose.disabled = false;
-        this._syncVisualState();
-    }
-
-    closeEditor() {
-        if (!this._dom.default) return;
-        this._dom.default.classList.remove("editor-open");
-        this.closePickerPanel();
-        if (this._dom.pickerClose) this._dom.pickerClose.disabled = true;
-    }
-
-    toggleEditor() {
-        if (this._dom.default?.classList.contains("editor-open")) this.closeEditor();
-        else this.openEditor();
     }
 
     startPickerDrag(event) {
