@@ -463,7 +463,7 @@ class InputColorComponent extends InputComponent {
                 padding: "0.75rem 0.75rem 0 0",
                 boxSizing: "border-box"
             },
-            ".color-input[picker-open] .full-value": {
+            ".color-input[picker-open] .full-value, :host(:not([expanded])) .color-input.editor-open .full-value": {
                 gridTemplateColumns: "1fr 34px 34px"
             },
             ".picker, .picker-close": {
@@ -542,17 +542,17 @@ class InputColorComponent extends InputComponent {
                 transform: "translate(-50%, -50%)",
                 pointerEvents: "none"
             },
-            ':host(:not([expanded])) .color-input': {
+            ':host(:not([expanded])) .color-input:not(.editor-open)': {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "0",
                 width: "auto",
                 position: "relative"
             },
-            ':host(:not([expanded])) .color-input .channels, :host(:not([expanded])) .color-input .full-value, :host(:not([expanded])) .color-input .eyedropper, :host(:not([expanded])) .color-input .format': {
+            ':host(:not([expanded])) .color-input:not(.editor-open) .channels, :host(:not([expanded])) .color-input:not(.editor-open) .full-value, :host(:not([expanded])) .color-input:not(.editor-open) .eyedropper, :host(:not([expanded])) .color-input:not(.editor-open) .format': {
                 display: "none !important"
             },
-            ':host(:not([expanded])) .color-input .preview': {
+            ':host(:not([expanded])) .color-input:not(.editor-open) .preview': {
                 width: "34px",
                 height: "24px",
                 minHeight: "24px",
@@ -562,13 +562,8 @@ class InputColorComponent extends InputComponent {
                 background: "var(--color-value, #000000)",
                 cursor: "pointer"
             },
-            ':host(:not([expanded])) .color-input .picker-panel': {
-                left: "0",
-                right: "auto",
-                top: "calc(100% + 6px)",
-                bottom: "auto",
-                width: "230px",
-                height: "240px"
+            ':host(:not([expanded])) .color-input.editor-open .picker-close': {
+                display: "grid"
             }
         };
     }
@@ -627,7 +622,7 @@ class InputColorComponent extends InputComponent {
         preview.addEventListener("click", (event) => {
             if (this.hasAttribute("expanded")) return;
             if (event.target.closest(".picker-panel, .format, .eyedropper")) return;
-            this.togglePickerPanel();
+            this.toggleEditor();
         });
         this._dom.eyedropper.title = "Sample color";
         this._dom.eyedropper.addEventListener("click", () => {
@@ -647,7 +642,10 @@ class InputColorComponent extends InputComponent {
         this._dom.picker.addEventListener("click", () => {
             this.togglePickerPanel();
         });
-        this._dom.pickerClose.addEventListener("click", () => this.closePickerPanel());
+        this._dom.pickerClose.addEventListener("click", () => {
+            if (!this.hasAttribute("expanded") && this._dom.default?.classList.contains("editor-open")) this.closeEditor();
+            else this.closePickerPanel();
+        });
         this._dom.pickerHue.addEventListener("input", () => {
             this.pickerState.h = Number(this._dom.pickerHue.value) || 0;
             this.commitPickerColor();
@@ -735,12 +733,31 @@ class InputColorComponent extends InputComponent {
         if (!this._dom.pickerPanel) return;
         this._dom.pickerPanel.removeAttribute("open");
         if (this._dom.default) this._dom.default.removeAttribute("picker-open");
-        if (this._dom.pickerClose) this._dom.pickerClose.disabled = true;
+        if (this._dom.pickerClose) this._dom.pickerClose.disabled = !this._dom.default?.classList.contains("editor-open");
     }
 
     togglePickerPanel() {
         if (this._dom.pickerPanel?.hasAttribute("open")) this.closePickerPanel();
         else this.openPickerPanel();
+    }
+
+    openEditor() {
+        if (!this._dom.default) return;
+        this._dom.default.classList.add("editor-open");
+        if (this._dom.pickerClose) this._dom.pickerClose.disabled = false;
+        this._syncVisualState();
+    }
+
+    closeEditor() {
+        if (!this._dom.default) return;
+        this._dom.default.classList.remove("editor-open");
+        this.closePickerPanel();
+        if (this._dom.pickerClose) this._dom.pickerClose.disabled = true;
+    }
+
+    toggleEditor() {
+        if (this._dom.default?.classList.contains("editor-open")) this.closeEditor();
+        else this.openEditor();
     }
 
     startPickerDrag(event) {
