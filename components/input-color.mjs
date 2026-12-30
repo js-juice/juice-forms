@@ -94,7 +94,10 @@ class InputColor extends InputComponent {
                 background: "transparent",
                 color: "var(--color-field-text)",
                 cursor: "pointer",
-                caretColor: "transparent"
+                caretColor: "transparent",
+                fontFamily: "var(--form-input-font-family, inherit)",
+                fontSize: "var( --input-font-size, var(--form-font-size, inherit ) )",
+                paddingLeft: "var(--input-text-indent, 0px)"
             },
             ".native-wrapper input.native::selection": {
                 background: "transparent",
@@ -324,10 +327,13 @@ class InputColor extends InputComponent {
         const g = Math.round(parsed.g);
         const b = Math.round(parsed.b);
         const a = Math.min(1, Math.max(0, Number(parsed.a ?? 1)));
-        const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        const bgR = r * a + 255 * (1 - a);
+        const bgG = g * a + 255 * (1 - a);
+        const bgB = b * a + 255 * (1 - a);
+        const luminance = (0.2126 * bgR + 0.7152 * bgG + 0.0722 * bgB) / 255;
 
         this.style.setProperty("--color-field-bg", `rgba(${r}, ${g}, ${b}, ${a})`);
-        this.style.setProperty("--color-field-text", luminance > 0.55 ? "#111827" : "#ffffff");
+        this.style.setProperty("--color-field-text", luminance > 0.179 ? "#111827" : "#ffffff");
     }
 }
 
