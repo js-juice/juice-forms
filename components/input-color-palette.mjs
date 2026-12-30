@@ -1,3 +1,34 @@
+/**
+ * AUTODOC:START
+ * Component: <input-color-palette>
+ * Class: InputColorPalette
+ * Overview: Color palette input with a preview tile and a hover palette of swatches.
+ *
+ * Features:
+ * - Shows the selected color in a preview tile.
+ * - Hovering the tile shows the palette of color swatches.
+ * - `options` sets the list of colors shown in the palette.
+ *
+ * Example:
+ * `<input-color-palette label="Color" options='["#2563eb", "#14b8a6", "#f97316", "#ef4444", "#8b5cf6", "#ec4899"]'></input-color-palette>`
+ *
+ * Attribute Reference:
+ * - `options`: JSON array of hex colors shown in the palette.
+ * - `hex`, `rgb`, `hsb`: Set the current color in the matching format.
+ * - Inherits base InputComponent attributes.
+ *
+ * Property Reference:
+ * - Inherits base properties (`value`, `label`, `disabled`, `nativeInput`, ...).
+ *
+ * CSS Variables:
+ * - `--value`: Current preview color.
+ * - Inherits shared InputComponent variables.
+ *
+ * Part Names:
+ * - `preview`: Color preview tile.
+ * AUTODOC:END
+ */
+
 import InputComponent from "./input-component.mjs";
 import HSB from "../../core/color/hsb.mjs";
 class InputColorPaletteComponent extends InputComponent {
