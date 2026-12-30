@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const source = await readFile(new URL("./input-color.mjs", import.meta.url), "utf8");
+const source = await readFile(new URL("./input-color-picker.mjs", import.meta.url), "utf8");
 
 test("color channel sliders keep the selected color on their thumbs", () => {
     assert.match(source, /\.channel-slider::-webkit-slider-thumb/);

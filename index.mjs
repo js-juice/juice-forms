@@ -33,6 +33,7 @@ import "./components/input-vector.mjs";
 import "./components/form-info.mjs";
 import "./components/input-fieldset.mjs";
 import "./components/input-buttonbar.mjs";
+import "./components/input-color-picker.mjs";
 import "./components/input-color.mjs";
 import "./components/input-code.mjs";
 import "./components/input-palette.mjs";
