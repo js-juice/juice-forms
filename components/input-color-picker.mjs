@@ -1,4 +1,40 @@
 /**
+ * AUTODOC:START
+ * Component: <input-color-picker>
+ * Class: InputColorPickerComponent
+ * Overview: Detailed color picker with a wide preview, value field, format selector, channel sliders, and an SV color panel.
+ *
+ * Features:
+ * - Multiple color formats: hex, cmyk, rgb, rgba, hsl, hsla, and hsb.
+ * - Format selector and color value text field in the preview area.
+ * - Channel sliders and numeric channel fields for the active format.
+ * - SV color panel with hue slider and eyedropper request event.
+ *
+ * Example:
+ * `<input-color-picker label="Color" value="#2563eb" format="hex"></input-color-picker>`
+ *
+ * Attribute Reference:
+ * - `format`: Active output color format (`hex`, `cmyk`, `rgb`, `rgba`, `hsl`, `hsla`, `hsb`). Default `hex`.
+ * - `formats`: Comma-separated list of formats to show in the format selector.
+ * - `value`: Current color value in any supported format.
+ * - Inherits base InputComponent attributes.
+ *
+ * Property Reference:
+ * - `value`: Current formatted color string.
+ * - `colorFormat`: Active color format name.
+ * - `allowedFormats`: Formats allowed by the `formats` attribute.
+ * - Inherits base properties (`label`, `disabled`, `nativeInput`, ...).
+ *
+ * CSS Variables:
+ * - `--color-value`: Current color preview value.
+ * - `--picker-hue`, `--picker-saturation`, `--picker-value`: SV panel handle position values.
+ * - `--channel-track`: Active channel slider track background.
+ * - Inherits shared InputComponent variables.
+ *
+ * Part Names:
+ * - `input-wrapper` (inherited from InputComponent).
+ * AUTODOC:END
+ *
  * @preview-height 350px
  */
 
