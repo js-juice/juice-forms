@@ -212,6 +212,7 @@ class InputColor extends InputComponent {
      */
     _afterConnected() {
         const native = this._dom.native;
+        if (native) native.readOnly = true;
         if (native && !native._colorClickBound) {
             native._colorClickBound = true;
             native.addEventListener("click", (event) => {
